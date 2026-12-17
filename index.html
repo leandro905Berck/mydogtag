@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1214">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="Emergency ID">
+  <title>Emergency ID | Leandro Matheus Berck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #0f1214;
+      --page-2: #171b1e;
+      --plate-a: #30363b;
+      --plate-b: #1d2124;
+      --plate-c: #292e32;
+      --brush: rgba(255, 255, 255, .03);
+      --rim: rgba(255, 255, 255, .17);
+      --rim-hi: rgba(255, 255, 255, .05);
+      --ink: #e5eaee;
+      --ink-soft: #9aa4ab;
+      --emboss: 0 -1px 0 rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .07);
+      --punch: rgba(255, 255, 255, .26);
+      --alert: #c4322a;
+      --alert-ink: #ff8f84;
+      --olive: #5d6b32;
+      --olive-ink: #f2f5e6;
+      --bead: #7b858c;
+      --bead-hi: #e1e7eb;
+      --bead-line: #4b535a;
+      --shadow: 0 22px 40px -22px rgba(0, 0, 0, .9);
+      --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+      --stamp: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page: #cfd4d8;
+      --page-2: #c2c8cd;
+      --plate-a: #f3f5f6;
+      --plate-b: #cbd0d4;
+      --plate-c: #e6e9eb;
+      --brush: rgba(0, 0, 0, .035);
+      --rim: rgba(30, 40, 50, .3);
+      --rim-hi: rgba(255, 255, 255, .8);
+      --ink: #171b1f;
+      --ink-soft: #444e57;
+      --emboss: 0 1px 0 rgba(255, 255, 255, .95), 0 -1px 0 rgba(0, 0, 0, .08);
+      --punch: rgba(0, 0, 0, .34);
+      --alert: #b3261e;
+      --alert-ink: #a8201a;
+      --olive: #46531f;
+      --olive-ink: #ffffff;
+      --bead: #7d878e;
+      --bead-hi: #ffffff;
+      --bead-line: #98a1a7;
+      --shadow: 0 20px 34px -22px rgba(30, 40, 50, .55);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--page-2), var(--page) 380px);
+      font-family: var(--stamp);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    a { color: inherit; }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--alert-ink); outline-offset: 3px; }
+
+    .wrap { width: min(720px, calc(100% - 24px)); margin: 0 auto; padding: 16px 0 48px; }
+
+    /* ---------- controles ---------- */
+    .controls { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .seg { display: inline-flex; border: 1.5px solid var(--rim); border-radius: 10px; overflow: hidden; }
+    .seg button {
+      border: 0; background: transparent; padding: 7px 12px; min-height: 36px; cursor: pointer;
+      font-size: 12px; font-weight: 600; letter-spacing: .08em; color: var(--ink-soft);
+    }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+
+    /* ---------- faixa SAMU ---------- */
+    .sos {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 15px 20px; margin-bottom: 14px; border-radius: 16px; text-decoration: none; color: #fff;
+      background:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, .2) 0 2px, transparent 2px 7px),
+        var(--alert);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, .22), inset 0 -3px 0 rgba(0, 0, 0, .28);
+      font-family: var(--display); font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+      font-size: clamp(20px, 5.4vw, 28px); line-height: 1.1;
+    }
+    .sos-act { white-space: nowrap; }
+
+    /* ---------- placa ---------- */
+    .plate {
+      --r: 20px;
+      position: relative; overflow: hidden; margin-top: 14px; padding: 24px 24px 18px;
+      border-radius: var(--r); box-shadow: var(--shadow), inset 0 1px 0 var(--rim-hi);
+      background-image:
+        repeating-linear-gradient(90deg, var(--brush) 0 1px, transparent 1px 3px),
+        linear-gradient(155deg, var(--plate-a) 0%, var(--plate-b) 46%, var(--plate-c) 62%, var(--plate-b) 100%);
+    }
+    .plate::before {
+      content: ""; position: absolute; inset: 7px; border: 1.5px solid var(--rim);
+      border-radius: calc(var(--r) - 7px); box-shadow: 0 1px 0 var(--rim-hi); pointer-events: none;
+    }
+    .plate > * { position: relative; }
+    .plate.alert { padding-left: 42px; }
+    .plate.alert::before { left: 24px; border-radius: 4px calc(var(--r) - 7px) calc(var(--r) - 7px) 4px; }
+    .plate.alert::after {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 18px;
+      background: repeating-linear-gradient(180deg, var(--alert) 0 6px, rgba(0, 0, 0, .35) 6px 7px);
+      box-shadow: inset -2px 0 0 rgba(0, 0, 0, .25), inset 1px 0 0 rgba(255, 255, 255, .15);
+    }
+    .plate-title {
+      display: flex; align-items: center; gap: 14px; margin: 0 0 4px;
+      font: 700 22px/1.1 var(--display); letter-spacing: .09em; text-transform: uppercase; text-shadow: var(--emboss);
+    }
+    .plate-title::after { content: ""; flex: 1; border-top: 2px dotted var(--punch); }
+
+    /* ---------- hero ---------- */
+    .hero { --r: 30px; padding: 32px 26px 26px; }
+    .hero::before { inset: 9px; border-radius: 22px; }
+    .hero-grid { display: grid; gap: 22px; }
+    .hero-id { display: flex; gap: 18px; align-items: flex-start; }
+    .photo { flex: 0 0 auto; width: 92px; height: 116px; border-radius: 10px; overflow: hidden; border: 2px solid var(--rim); display: none; }
+    .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .surname {
+      margin: 0; font: 700 clamp(60px, 19vw, 118px)/.88 var(--display); letter-spacing: .015em;
+      text-transform: uppercase; text-shadow: var(--emboss); overflow-wrap: anywhere;
+      animation: stamp .42s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .given { margin: 12px 0 0; font-weight: 600; font-size: clamp(14px, 3.8vw, 19px); letter-spacing: .2em; text-transform: uppercase; text-shadow: var(--emboss); }
+    .aka, .dateline { margin: 8px 0 0; font-size: 13px; color: var(--ink-soft); }
+    .dateline { margin-top: 14px; }
+    .blood {
+      display: inline-flex; align-items: center; gap: 14px; justify-self: start;
+      padding: 8px 18px 8px 16px; border: 2.5px solid var(--alert); border-radius: 16px;
+      box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .12);
+    }
+    .blood-type { font: 700 72px/1 var(--display); color: var(--alert-ink); text-shadow: var(--emboss); }
+    .blood-side { display: grid; gap: 2px; }
+    .blood-label { font-size: 12px; color: var(--ink-soft); }
+    .blood-rh { font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; }
+
+    @keyframes stamp {
+      from { opacity: 0; transform: scale(1.07); filter: blur(1.5px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+
+    /* ---------- cordão ---------- */
+    .chain {
+      height: 16px; margin: 20px 0 6px; opacity: .95;
+      background-image:
+        radial-gradient(circle at 5px 8px, var(--bead-hi) 0 1px, var(--bead) 1.6px 4px, transparent 4.5px),
+        linear-gradient(var(--bead-line), var(--bead-line));
+      background-size: 11px 16px, 100% 2px;
+      background-position: 0 0, 0 7px;
+      background-repeat: repeat-x, no-repeat;
+    }
+
+    /* ---------- linhas estampadas ---------- */
+    .row {
+      display: grid; grid-template-columns: minmax(104px, 156px) 1fr; gap: 4px 18px; align-items: baseline;
+      padding: 12px 0; border-top: 2px dotted var(--punch);
+    }
+    .plate-title + .row { margin-top: 6px; }
+    .k { font-size: 12px; color: var(--ink-soft); letter-spacing: .02em; }
+    .v { font-weight: 600; font-size: 15px; letter-spacing: .07em; text-transform: uppercase; text-shadow: var(--emboss); overflow-wrap: anywhere; }
+    .v a { text-transform: none; letter-spacing: .02em; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+    .v.empty { color: var(--ink-soft); font-weight: 400; text-transform: none; }
+    .crit .k { color: var(--alert-ink); font-weight: 600; }
+    .crit .k::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; background: var(--alert); border-radius: 2px; }
+    .crit .v { font-size: 17px; }
+    .fine { margin: 10px 0 0; font-size: 12px; color: var(--ink-soft); }
+
+    /* ---------- contatos ---------- */
+    .contact { padding: 16px 0 6px; border-top: 2px dotted var(--punch); }
+    .plate-title + .contact { margin-top: 6px; }
+    .contact-name { font: 700 clamp(24px, 6.4vw, 32px)/1.05 var(--display); letter-spacing: .05em; text-transform: uppercase; text-shadow: var(--emboss); }
+    .contact-meta { margin: 4px 0 12px; font-size: 13px; color: var(--ink-soft); letter-spacing: .05em; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: 12px; text-decoration: none;
+      font: 700 20px/1 var(--display); letter-spacing: .1em; text-transform: uppercase;
+    }
+    .btn.call { background: var(--olive); color: var(--olive-ink); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2), inset 0 -3px 0 rgba(0, 0, 0, .3); }
+    .btn.wa { border: 2px solid var(--ink-soft); color: var(--ink); }
+    .btn:only-child { grid-column: 1 / -1; }
+
+    /* ---------- rodapé ---------- */
+    .foot { text-align: center; font-size: 12px; color: var(--ink-soft); }
+    .foot p { margin: 6px auto; max-width: 52ch; }
+    .foot strong { color: var(--ink); font-weight: 600; letter-spacing: .06em; }
+
+    @media (min-width: 600px) {
+      .plate { padding: 26px 30px 20px; }
+      .plate.alert { padding-left: 50px; }
+      .plate.alert::before { left: 28px; }
+      .hero { padding: 38px 36px 30px; }
+      .hero-grid { grid-template-columns: 1fr auto; align-items: end; }
+      .blood { justify-self: end; }
+    }
+    @media (max-width: 520px) {
+      .row { grid-template-columns: 1fr; gap: 2px; }
+      .actions { grid-template-columns: 1fr; }
+      .plate.alert { padding-left: 38px; }
+      .hero-id { gap: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .surname { animation: none; }
+    }
+    @media print {
+      :root, :root[data-theme="dark"] {
+        color-scheme: light; --page: #fff; --page-2: #fff; --plate-a: #fff; --plate-b: #fff; --plate-c: #fff;
+        --brush: transparent; --rim: #888; --rim-hi: transparent; --ink: #000; --ink-soft: #333; --emboss: none;
+        --punch: #777; --alert-ink: #900; --shadow: none;
+      }
+      .controls, .sos, .chain { display: none; }
+      .plate { break-inside: avoid; border: 1px solid #999; }
+      .btn.call { background: #fff; color: #000; border: 2px solid #000; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="controls">
+      <div class="seg" role="group" id="langSwitch" aria-label="Language / Idioma">
+        <button type="button" data-lang="pt" aria-pressed="true">PT</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      </div>
+      <div class="seg" role="group" id="themeSwitch" aria-label="Theme / Tema">
+        <button type="button" data-theme-btn="dark" aria-pressed="true" data-i18n="themeDark">Escuro</button>
+        <button type="button" data-theme-btn="light" aria-pressed="false" data-i18n="themeLight">Claro</button>
+      </div>
+    </div>
+
+    <a class="sos" href="tel:192">
+      <span data-i18n="sosLead">Emergência</span>
+      <span class="sos-act">☎ <span data-i18n="sosAct">Ligar 192 · SAMU</span></span>
+    </a>
+
+    <header class="plate hero">
+      <div class="hero-grid">
+        <div class="hero-id">
+          <div class="photo" id="photoBox"><img id="photo" alt=""></div>
+          <div>
+            <h1 class="surname" id="surname"></h1>
+            <p class="given" id="givenNames"></p>
+            <p class="aka" id="aka"></p>
+            <p class="dateline" id="dateline"></p>
+          </div>
+        </div>
+        <div class="blood">
+          <span class="blood-type" id="bloodType"></span>
+          <span class="blood-side">
+            <span class="blood-label" data-i18n="bloodType">Tipo sanguíneo</span>
+            <span class="blood-rh" id="bloodRh"></span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <div class="chain" aria-hidden="true"></div>
+
+    <section class="plate alert" id="secHealth">
+      <h2 class="plate-title" data-i18n="secHealth">Saúde</h2>
+      <div class="row field crit"><span class="k" data-i18n="medicationAllergies">Alergia a medicamentos</span><div class="v" id="medicationAllergies"></div></div>
+      <div class="row field crit"><span class="k" data-i18n="allergies">Outras alergias</span><div class="v" id="allergies"></div></div>
+      <div class="row field crit"><span class="k" data-i18n="conditions">Condição médica</span><div class="v" id="conditions"></div></div>
+      <div class="row field"><span class="k" data-i18n="medications">Medicamentos de uso contínuo</span><div class="v" id="medications"></div></div>
+      <div class="row field"><span class="k" data-i18n="anticoagulants">Anticoagulantes</span><div class="v" id="anticoagulants"></div></div>
+      <div class="row field"><span class="k" data-i18n="implants">Dispositivos / implantes</span><div class="v" id="implants"></div></div>
+      <div class="row field"><span class="k" data-i18n="surgeries">Cirurgias</span><div class="v" id="surgeries"></div></div>
+      <div class="row field"><span class="k" data-i18n="medicalNotes">Observações médicas</span><div class="v" id="medicalNotes"></div></div>
+      <p class="fine" data-i18n="fineHealth"></p>
+    </section>
+
+    <section class="plate" id="secContacts">
+      <h2 class="plate-title" data-i18n="secContacts">Contatos de emergência</h2>
+      <div id="contacts"></div>
+    </section>
+
+    <section class="plate" id="secPerson">
+      <h2 class="plate-title" data-i18n="secPerson">Identificação</h2>
+      <div class="row field"><span class="k" data-i18n="height">Altura</span><div class="v" id="height"></div></div>
+      <div class="row field"><span class="k" data-i18n="build">Porte físico</span><div class="v" id="build"></div></div>
+      <div class="row field"><span class="k" data-i18n="tattoos">Tatuagens</span><div class="v" id="tattoos"></div></div>
+      <div class="row field"><span class="k" data-i18n="scars">Cicatrizes e marcas</span><div class="v" id="scars"></div></div>
+      <div class="row field"><span class="k" data-i18n="physicalNotes">Outras características</span><div class="v" id="physicalNotes"></div></div>
+      <div class="row field"><span class="k" data-i18n="city">Cidade</span><div class="v" id="city"></div></div>
+      <div class="row field"><span class="k" data-i18n="languages">Idiomas</span><div class="v" id="languages"></div></div>
+    </section>
+
+    <section class="plate" id="secWhere">
+      <h2 class="plate-title" data-i18n="secWhere">Referências</h2>
+      <div class="row field"><span class="k" data-i18n="hospital">Hospital de referência</span><div class="v" id="hospital"></div></div>
+      <div class="row field"><span class="k" data-i18n="healthPlan">Plano de saúde</span><div class="v" id="healthPlan"></div></div>
+      <div class="row field"><span class="k" data-i18n="workplace">Local de trabalho</span><div class="v" id="workplace"></div></div>
+      <div class="row field"><span class="k" data-i18n="vehicle">Veículo</span><div class="v" id="vehicle"></div></div>
+      <div class="row field"><span class="k" data-i18n="emergencyInstructions">Orientações em emergência</span><div class="v" id="emergencyInstructions"></div></div>
+    </section>
+
+    <section class="plate" id="secSocial">
+      <h2 class="plate-title" data-i18n="secSocial">Redes</h2>
+      <div class="row field"><span class="k">Instagram</span><div class="v" id="instagram"></div></div>
+      <div class="row field"><span class="k">WhatsApp</span><div class="v" id="whatsapp"></div></div>
+    </section>
+
+    <div class="chain" aria-hidden="true"></div>
+
+    <footer class="foot">
+      <p><strong>EMERGENCY ID</strong></p>
+      <p><span data-i18n="updatedAt">Atualizado em</span> <span id="updatedAt"></span></p>
+      <p data-i18n="adminNote"></p>
+      <p data-i18n="footer"></p>
+    </footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    /* ============================ DADOS ============================
+       Valores por idioma: { pt, en, es }. Use "" para ocultar um campo.
+       Texto simples (sem idioma) vale para os três idiomas.
+    ================================================================ */
+    const PROFILE = {
+      surname: "Berck",
+      givenNames: "Leandro Matheus",
+      preferredName: "Leandro",
+      photoUrl: "", // ex.: "foto.jpg" (arquivo na mesma pasta)
+      birth: { year: 1999, month: 7, day: 11 },
+      bloodType: "O",
+      rhFactor: "+",
+
+      medicationAllergies: { pt: "Penicilina e Amoxicilina", en: "Penicillin and Amoxicillin", es: "Penicilina y Amoxicilina" },
+      allergies: "",
+      conditions: { pt: "Bronquite asmática", en: "Asthmatic bronchitis", es: "Bronquitis asmática" },
+      medications: "",
+      anticoagulants: "",
+      implants: "",
+      surgeries: { pt: "Vasectomia", en: "Vasectomy", es: "Vasectomía" },
+      medicalNotes: "",
+
+      contacts: [
+        {
+          name: "Danielli Cristina Mourão Berck",
+          relation: { pt: "Mãe", en: "Mother", es: "Madre" },
+          phone: "+5519995573368",
+          display: "(19) 99557-3368",
+          whatsapp: true
+        }
+      ],
+
+      height: "176 cm",
+      build: "",
+      tattoos: "",
+      scars: "",
+      physicalNotes: "",
+      city: "Pirassununga - SP",
+      languages: {
+        pt: "Português (nativo) · Inglês (intermediário)",
+        en: "Portuguese (native) · English (intermediate)",
+        es: "Portugués (nativo) · Inglés (intermedio)"
+      },
+
+      hospital: "Santa Casa de Misericórdia de Pirassununga",
+      healthPlan: "",
+      workplace: "Grupo Flex — Av. Newton Prado, 3697 · Jardim Verona · CEP 13631-045 · Pirassununga/SP",
+      vehicle: {
+        pt: "Moto Honda CB 250, vermelha e preta · placa final 9G12",
+        en: "Honda CB 250 motorcycle, red and black · plate ending 9G12",
+        es: "Moto Honda CB 250, roja y negra · placa terminada en 9G12"
+      },
+      emergencyInstructions: "",
+
+      instagram: "leandromatheusberck",
+      whatsapp: { phone: "+5519936180120", display: "(19) 93618-0120" },
+
+      updated: { year: 2026, month: 12, day: 17 }
+    };
+
+    /* ============================ TEXTOS ============================ */
+    const I18N = {
+      pt: {
+        htmlLang: "pt-BR", locale: "pt-BR", themeDark: "Escuro", themeLight: "Claro",
+        sosLead: "Emergência", sosAct: "Ligar 192 · SAMU",
+        bloodType: "Tipo sanguíneo", rhPositive: "Rh positivo", rhNegative: "Rh negativo",
+        aka: "Chamado de", ageSuffix: "anos", born: "Nascido em",
+        secHealth: "Saúde",
+        medicationAllergies: "Alergia a medicamentos", allergies: "Outras alergias", conditions: "Condição médica",
+        medications: "Medicamentos de uso contínuo", anticoagulants: "Anticoagulantes", implants: "Dispositivos / implantes",
+        surgeries: "Cirurgias", medicalNotes: "Observações médicas",
+        fineHealth: "Informado pelo titular e pode estar desatualizado. Não presuma tipo sanguíneo, alergias ou diagnósticos sem confirmação clínica.",
+        secContacts: "Contatos de emergência", noContacts: "Nenhum contato cadastrado.",
+        call: "Ligar", callName: "Ligar para",
+        secPerson: "Identificação", height: "Altura", build: "Porte físico", tattoos: "Tatuagens",
+        scars: "Cicatrizes e marcas", physicalNotes: "Outras características", city: "Cidade", languages: "Idiomas",
+        secWhere: "Referências", hospital: "Hospital de referência", healthPlan: "Plano de saúde",
+        workplace: "Local de trabalho", vehicle: "Veículo", emergencyInstructions: "Orientações em emergência",
+        secSocial: "Redes",
+        updatedAt: "Atualizado em",
+        adminNote: "Se você encontrou esta página, use os contatos de emergência. Não publique nem compartilhe dados pessoais desnecessários.",
+        footer: "Identificação digital de emergência. Não substitui avaliação médica.",
+        notInformed: "Não informado", photoAlt: "Foto de identificação"
+      },
+      en: {
+        htmlLang: "en", locale: "en-US", themeDark: "Dark", themeLight: "Light",
+        sosLead: "Emergency", sosAct: "Call 192 · SAMU (Brazil)",
+        bloodType: "Blood type", rhPositive: "Rh positive", rhNegative: "Rh negative",
+        aka: "Goes by", ageSuffix: "years old", born: "Born",
+        secHealth: "Health",
+        medicationAllergies: "Medication allergies", allergies: "Other allergies", conditions: "Medical condition",
+        medications: "Ongoing medications", anticoagulants: "Anticoagulants", implants: "Devices / implants",
+        surgeries: "Surgeries", medicalNotes: "Medical notes",
+        fineHealth: "Provided by the holder and may be outdated. Do not assume blood type, allergies or diagnoses without clinical confirmation.",
+        secContacts: "Emergency contacts", noContacts: "No contacts registered.",
+        call: "Call", callName: "Call",
+        secPerson: "Identification", height: "Height", build: "Build", tattoos: "Tattoos",
+        scars: "Scars and marks", physicalNotes: "Other characteristics", city: "City", languages: "Languages",
+        secWhere: "References", hospital: "Preferred hospital", healthPlan: "Health insurance",
+        workplace: "Workplace", vehicle: "Vehicle", emergencyInstructions: "Emergency instructions",
+        secSocial: "Social",
+        updatedAt: "Updated on",
+        adminNote: "If you found this page, use the emergency contacts. Do not publish or share unnecessary personal data.",
+        footer: "Digital emergency identification. Not a substitute for medical evaluation.",
+        notInformed: "Not provided", photoAlt: "Identification photo"
+      },
+      es: {
+        htmlLang: "es", locale: "es-ES", themeDark: "Oscuro", themeLight: "Claro",
+        sosLead: "Emergencia", sosAct: "Llamar 192 · SAMU (Brasil)",
+        bloodType: "Tipo de sangre", rhPositive: "Rh positivo", rhNegative: "Rh negativo",
+        aka: "Le llaman", ageSuffix: "años", born: "Nacido el",
+        secHealth: "Salud",
+        medicationAllergies: "Alergia a medicamentos", allergies: "Otras alergias", conditions: "Condición médica",
+        medications: "Medicamentos de uso continuo", anticoagulants: "Anticoagulantes", implants: "Dispositivos / implantes",
+        surgeries: "Cirugías", medicalNotes: "Observaciones médicas",
+        fineHealth: "Informado por el titular y puede estar desactualizado. No asuma tipo de sangre, alergias ni diagnósticos sin confirmación clínica.",
+        secContacts: "Contactos de emergencia", noContacts: "Ningún contacto registrado.",
+        call: "Llamar", callName: "Llamar a",
+        secPerson: "Identificación", height: "Altura", build: "Contextura", tattoos: "Tatuajes",
+        scars: "Cicatrices y marcas", physicalNotes: "Otras características", city: "Ciudad", languages: "Idiomas",
+        secWhere: "Referencias", hospital: "Hospital de referencia", healthPlan: "Seguro de salud",
+        workplace: "Lugar de trabajo", vehicle: "Vehículo", emergencyInstructions: "Instrucciones en emergencia",
+        secSocial: "Redes",
+        updatedAt: "Actualizado el",
+        adminNote: "Si encontró esta página, use los contactos de emergencia. No publique ni comparta datos personales innecesarios.",
+        footer: "Identificación digital de emergencia. No sustituye la evaluación médica.",
+        notInformed: "No informado", photoAlt: "Foto de identificación"
+      }
+    };
+
+    const SUPPORTED = ["pt", "en", "es"];
+    const state = { lang: "pt", theme: "dark" };
+
+    /* ============================ UTILITÁRIOS ============================ */
+    function safeGet(key) {
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSet(key, value) {
+      try { window.localStorage.setItem(key, value); } catch (e) { /* ignora */ }
+    }
+    function byId(id) { return document.getElementById(id); }
+
+    function pick(value, lang) {
+      if (value === null || value === undefined) return "";
+      if (typeof value === "object") {
+        const chosen = value[lang] !== undefined ? value[lang] : (value.pt !== undefined ? value.pt : "");
+        return String(chosen).trim();
+      }
+      return String(value).trim();
+    }
+
+    function formatDate(parts, locale) {
+      if (!parts || !parts.year || !parts.month || !parts.day) return "";
+      const date = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
+      return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+    }
+
+    function calculateAge(parts) {
+      if (!parts || !parts.year) return null;
+      const now = new Date();
+      let age = now.getFullYear() - parts.year;
+      const monthDiff = (now.getMonth() + 1) - parts.month;
+      if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < parts.day)) age -= 1;
+      return age >= 0 ? age : null;
+    }
+
+    function setRow(id, text) {
+      const el = byId(id);
+      if (!el) return;
+      const row = el.closest(".field");
+      const clean = String(text || "").trim();
+      el.replaceChildren();
+      if (!clean) {
+        if (row) row.hidden = true;
+        return;
+      }
+      if (row) row.hidden = false;
+      el.textContent = clean;
+    }
+
+    function setLinkRow(id, label, href) {
+      const el = byId(id);
+      if (!el) return;
+      const row = el.closest(".field");
+      el.replaceChildren();
+      if (!label) {
+        if (row) row.hidden = true;
+        return;
+      }
+      if (row) row.hidden = false;
+      const a = document.createElement("a");
+      a.textContent = label;
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      el.append(a);
+    }
+
+    function updateSectionVisibility(sectionId) {
+      const section = byId(sectionId);
+      if (!section) return;
+      const rows = section.querySelectorAll(".field");
+      let anyVisible = false;
+      rows.forEach(r => { if (!r.hidden) anyVisible = true; });
+      section.hidden = !anyVisible;
+    }
+
+    /* ============================ RENDER ============================ */
+    function renderContacts(t, lang) {
+      const container = byId("contacts");
+      container.replaceChildren();
+      const list = (PROFILE.contacts || []).filter(c => c && (c.name || c.phone));
+      if (list.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "fine";
+        empty.textContent = t.noContacts;
+        container.append(empty);
+        return;
+      }
+      list.forEach(contact => {
+        const block = document.createElement("div");
+        block.className = "contact";
+
+        const name = document.createElement("div");
+        name.className = "contact-name";
+        name.textContent = contact.name || "";
+
+        const meta = document.createElement("div");
+        meta.className = "contact-meta";
+        meta.textContent = [pick(contact.relation, lang), contact.display || contact.phone].filter(Boolean).join(" · ");
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        const digits = String(contact.phone || "").replace(/[^\d+]/g, "");
+        if (digits) {
+          const call = document.createElement("a");
+          call.className = "btn call";
+          call.href = "tel:" + digits;
+          call.textContent = "☎ " + t.call;
+          call.setAttribute("aria-label", t.callName + " " + (contact.name || digits));
+          actions.append(call);
+
+          if (contact.whatsapp) {
+            const wa = document.createElement("a");
+            wa.className = "btn wa";
+            wa.href = "https://wa.me/" + digits.replace(/\D/g, "");
+            wa.target = "_blank";
+            wa.rel = "noopener noreferrer";
+            wa.textContent = "WhatsApp";
+            actions.append(wa);
+          }
+        }
+        block.append(name, meta, actions);
+        container.append(block);
+      });
+    }
+
+    function render() {
+      const lang = state.lang;
+      const t = I18N[lang];
+
+      document.documentElement.lang = t.htmlLang;
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.title = "Emergency ID | " + PROFILE.givenNames + " " + PROFILE.surname;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (t[key] !== undefined) el.textContent = t[key];
+      });
+
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute("content", state.theme === "dark" ? "#0f1214" : "#cfd4d8");
+
+      document.querySelectorAll("#langSwitch button").forEach(b => {
+        b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+      });
+      document.querySelectorAll("#themeSwitch button").forEach(b => {
+        b.setAttribute("aria-pressed", String(b.dataset.themeBtn === state.theme));
+      });
+
+      /* identidade */
+      byId("surname").textContent = PROFILE.surname;
+      byId("givenNames").textContent = PROFILE.givenNames;
+      const pref = String(PROFILE.preferredName || "").trim();
+      const aka = byId("aka");
+      aka.textContent = pref ? t.aka + " " + pref : "";
+      aka.hidden = !pref;
+
+      const dateText = formatDate(PROFILE.birth, t.locale);
+      const age = calculateAge(PROFILE.birth);
+      const dateline = byId("dateline");
+      const pieces = [];
+      if (dateText) pieces.push(t.born + " " + dateText);
+      if (age !== null) pieces.push(age + " " + t.ageSuffix);
+      dateline.textContent = pieces.join(" · ");
+      dateline.hidden = pieces.length === 0;
+
+      byId("bloodType").textContent = PROFILE.bloodType ? PROFILE.bloodType + (PROFILE.rhFactor || "") : "?";
+      byId("bloodRh").textContent = PROFILE.rhFactor === "+" ? t.rhPositive : PROFILE.rhFactor === "-" ? t.rhNegative : "";
+
+      /* linhas de dados */
+      ["medicationAllergies", "allergies", "conditions", "medications", "anticoagulants", "implants",
+       "surgeries", "medicalNotes", "height", "build", "tattoos", "scars", "physicalNotes", "city", "languages",
+       "hospital", "healthPlan", "workplace", "vehicle", "emergencyInstructions"
+      ].forEach(key => setRow(key, pick(PROFILE[key], lang)));
+
+      const ig = String(PROFILE.instagram || "").replace(/^@/, "").trim();
+      setLinkRow("instagram", ig ? "@" + ig : "", "https://instagram.com/" + encodeURIComponent(ig));
+      const wa = PROFILE.whatsapp || {};
+      const waDigits = String(wa.phone || "").replace(/\D/g, "");
+      setLinkRow("whatsapp", waDigits ? (wa.display || wa.phone) : "", "https://wa.me/" + waDigits);
+
+      byId("updatedAt").textContent = formatDate(PROFILE.updated, t.locale);
+
+      renderContacts(t, lang);
+      ["secHealth", "secPerson", "secWhere", "secSocial"].forEach(updateSectionVisibility);
+
+      /* foto */
+      const photo = byId("photo");
+      const box = byId("photoBox");
+      photo.alt = t.photoAlt;
+      if (PROFILE.photoUrl) {
+        photo.onerror = function () { box.style.display = "none"; };
+        if (photo.getAttribute("src") !== PROFILE.photoUrl) photo.src = PROFILE.photoUrl;
+        box.style.display = "block";
+      }
+    }
+
+    /* ============================ EVENTOS ============================ */
+    function detectLang() {
+      const fromUrl = new URLSearchParams(window.location.search).get("lang");
+      if (fromUrl && SUPPORTED.includes(fromUrl)) return fromUrl;
+      const saved = safeGet("eid-lang");
+      if (saved && SUPPORTED.includes(saved)) return saved;
+      return "pt";
+    }
+
+    function detectTheme() {
+      const fromUrl = new URLSearchParams(window.location.search).get("theme");
+      if (fromUrl === "dark" || fromUrl === "light") return fromUrl;
+      const saved = safeGet("eid-theme");
+      if (saved === "dark" || saved === "light") return saved;
+      return "dark";
+    }
+
+    byId("langSwitch").addEventListener("click", function (event) {
+      const btn = event.target.closest("button[data-lang]");
+      if (!btn) return;
+      state.lang = btn.dataset.lang;
+      safeSet("eid-lang", state.lang);
+      render();
+    });
+
+    byId("themeSwitch").addEventListener("click", function (event) {
+      const btn = event.target.closest("button[data-theme-btn]");
+      if (!btn) return;
+      state.theme = btn.dataset.themeBtn;
+      safeSet("eid-theme", state.theme);
+      render();
+    });
+
+    state.lang = detectLang();
+    state.theme = detectTheme();
+    render();
+  </script>
+</body>
+</html>
